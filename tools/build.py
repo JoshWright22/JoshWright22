@@ -19,10 +19,10 @@ MARQUEE = ['Model Training', 'Fine-Tuning', 'PyTorch', 'CUDA', 'Reinforcement Le
 PROJECTS = [  # (site poster, slug on the site, title, result, tags)
     ('unomi-tracking', 'unomi', 'UNOMi', '2.8x faster motion capture, same accuracy', 'SWE INTERN · CV · AZURE GPUS'),
     ('trust-no-one', 'trust-no-one', 'Trust No One', 'Placed #9 of 2,253 games', 'UNITY · C# · TEAM LEAD'),
-    ('codee', 'theres-no-place-like-127-0-0-1', "There's No Place Like 127.0.0.1",
-     'Highest scored pitch at the AZ Game Cup', 'UNITY · C# · PROC GEN'),
     ('nanotsfm-forecast', 'nanotsfm-forecasting', 'nanoTSFM Forecasting',
      'Holds the nanoTSFM world record', 'PYTORCH · FORECASTING'),
+    ('codee', 'theres-no-place-like-127-0-0-1', "There's No Place Like 127.0.0.1",
+     'Highest scored pitch at the AZ Game Cup', 'UNITY · C# · PROC GEN'),
     ('battlecode', 'cambridge-battlecode-2026', 'Cambridge Battlecode 2026',
      'Mined 110,000 ladder matches, trained on 6M turns', 'CUDA · PPO · SELF-PLAY'),
     ('firefighter', 'firefighter', 'FIREFIGHTER',
