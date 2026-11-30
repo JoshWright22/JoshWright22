@@ -29,9 +29,8 @@ PROJECTS = [  # (site poster, slug on the site, title, result, tags)
      'Lets AI agents share one PC without crashing it', 'GO · MCP · GPU SCHEDULING'),
     ('atomoc-shelis', 'atomoc-shelis', 'AtOMoC SHeLiS', 'Placed #12 of 150 games', 'GODOT · SOLO'),
     ('gobspin', 'gob-spin', 'Gob Spin', 'Placed #140 of 3,498 games', 'UNITY · C# · PHYSICS'),
-    ('tcs-conjectures', 'tcs-conjectures', 'Automated TCS Research',
-     'Optimizing compute for scientific breakthroughs', 'LEAN 4 · FORMAL VERIFICATION'),
     ('gdcc-map', 'game-dev-club-club', 'Game Dev Club Club', 'Created a club across 104 universities', 'REACT · EVENTS'),
+    ('slush-rush', 'slush-rush', 'Slush Rush', 'Placed #69 of 434 games', 'GODOT · TEAM LEAD'),
 ]
 CONTACT = [('PORTFOLIO', 'https://joshwright22.github.io/'), ('EMAIL', 'mailto:joshwright0322@gmail.com'),
            ('LINKEDIN', 'https://www.linkedin.com/in/joshua-wright-a94143338/'),
