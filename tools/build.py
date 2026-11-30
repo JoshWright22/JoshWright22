@@ -20,6 +20,10 @@ PROJECTS = [  # (site poster, slug on the site, title, result, tags)
     ('unomi-tracking', 'unomi', 'UNOMi', '2.8x faster motion capture, same accuracy', 'SWE INTERN · CV · AZURE GPUS'),
     ('nanotsfm-forecast', 'nanotsfm-forecasting', 'nanoTSFM Forecasting',
      'Holds the nanoTSFM world record', 'PYTORCH · FORECASTING'),
+    ('tcs-conjectures', 'tcs-conjectures', 'tcs-conjectures',
+     'Exact comparison counts for 2 to 7 balls', 'LEAN 4 · FORMAL VERIFICATION'),
+    ('firefighter', 'firefighter', 'FIREFIGHTER',
+     'Queues heavy AI jobs on one computer', 'GO · MCP · JOB SCHEDULING'),
     ('trust-no-one', 'trust-no-one', 'Trust No One', 'Placed #9 of 2,253 games', 'UNITY · C# · TEAM LEAD'),
     ('battlecode', 'cambridge-battlecode-2026', 'Cambridge Battlecode 2026',
      'Mined 110,000 ladder matches, trained on 6M turns', 'CUDA · PPO · SELF-PLAY'),
@@ -28,7 +32,6 @@ PROJECTS = [  # (site poster, slug on the site, title, result, tags)
     ('gdcc-map', 'game-dev-club-club', 'Game Dev Club Club', 'Created a club across 104 universities', 'REACT · EVENTS'),
     ('atomoc-shelis', 'atomoc-shelis', 'AtOMoC SHeLiS', 'Placed #12 of 150 games', 'GODOT · SOLO'),
     ('gobspin', 'gob-spin', 'Gob Spin', 'Placed #140 of 3,498 games', 'UNITY · C# · PHYSICS'),
-    ('slush-rush', 'slush-rush', 'Slush Rush', 'Placed #69 of 434 games', 'GODOT · PYTHON'),
 ]
 CONTACT = [('PORTFOLIO', 'https://joshwright22.github.io/'), ('EMAIL', 'mailto:joshwright0322@gmail.com'),
            ('LINKEDIN', 'https://www.linkedin.com/in/joshua-wright-a94143338/'),
@@ -262,8 +265,8 @@ def readme():
     pills = ''.join(f'<a href="{url}"><img src="assets/link-{label.lower()}.svg" alt="{label.title()}" width="20%"></a>'
                     for label, url in CONTACT)
     return f'''<a href="{site}/"><img src="assets/hero.svg" alt="Josh Wright, Game Developer" width="100%"></a>
-<img src="assets/marquee.svg" alt="" width="100%">
-<img src="assets/about.svg" alt="{esc(ABOUT)}" width="100%">
+<a href="{site}/"><img src="assets/marquee.svg" alt="Josh Wright's portfolio" width="100%"></a>
+<a href="{site}/"><img src="assets/about.svg" alt="{esc(ABOUT)}" width="100%"></a>
 <p>{cards}</p>
 <p>{pills}</p>
 '''
