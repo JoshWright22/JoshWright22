@@ -66,7 +66,7 @@ def header():
             + key(930, 130, (880, 130), (980, 130), 1.9) + key(360, 280, (310, 280), (410, 280), 1.3)
             + key(740, 150, (690, 150), (790, 150), 1.7))
     grid = ''.join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in (150, 230, 310))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Josh Wright, Game Developer">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Josh Wright, AI Engineer">
 <style>
 .nav{{font:500 15px {MONO};letter-spacing:3px;fill:{FG}}}
 .draw{{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s cubic-bezier(.22,1,.36,1) .2s forwards}}
@@ -91,7 +91,7 @@ def header():
 <g class="head"><circle cx="0" cy="{tick_y-26}" r="5" fill="{BRIGHT}"/><line x1="0" y1="{tick_y-20}" x2="0" y2="{band-10}" stroke="{BRIGHT}" stroke-opacity=".35"/></g>
 <line x1="0" y1="{band}" x2="{W}" y2="{band}" stroke="{FG}" stroke-opacity=".14"/>
 <text class="name" x="40" y="{name_y}">Josh Wright</text>
-<text class="role" x="44" y="{role_y}" xml:space="preserve">GAME DEVELOPER  ·  MAKING COOL STUFF  ·  ASU CS '27</text>
+<text class="role" x="44" y="{role_y}" xml:space="preserve">AI ENGINEER  ·  MAKING COOL STUFF  ·  ASU CS '27</text>
 </svg>'''
 
 
@@ -171,7 +171,7 @@ def wrap(text, size, width, bold=False):
     return lines + [line]
 
 
-ABOUT = ('Game developer finishing a B.S. in Computer Science at ASU in May 2027. My jam games placed #9 of 2,253 '
+ABOUT = ('AI engineer finishing a B.S. in Computer Science at ASU in May 2027. My jam games placed #9 of 2,253 '
          'in the Brackeys Game Jam and 2nd at the AZ Game Cup, and I am turning my roguelike AtOMoC SHeLiS into a Steam release. '
          'At UNOMi I build animation plugins for Maya, Blender, Unreal and Cinema 4D and made our markerless motion capture '
          '2.8x faster at the same accuracy. I also keyframe by hand and train AI agents to play games.')
@@ -263,7 +263,7 @@ def readme():
                     for _, slug, title, result, _ in PROJECTS)
     pills = ''.join(f'<a href="{url}"><img src="assets/link-{label.lower()}.svg" alt="{label.title()}" width="20%"></a>'
                     for label, url in CONTACT)
-    return f'''<a href="{site}/"><img src="assets/hero.svg" alt="Josh Wright, Game Developer" width="100%"></a>
+    return f'''<a href="{site}/"><img src="assets/hero.svg" alt="Josh Wright, AI Engineer" width="100%"></a>
 <a href="{site}/"><img src="assets/marquee.svg" alt="Josh Wright's portfolio" width="100%"></a>
 <a href="{site}/"><img src="assets/about.svg" alt="{esc(ABOUT)}" width="100%"></a>
 <p>{cards}</p>
