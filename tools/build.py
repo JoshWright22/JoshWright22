@@ -17,7 +17,7 @@ MARQUEE = ['Model Training', 'Fine-Tuning', 'PyTorch', 'CUDA', 'Reinforcement Le
            'Azure GPUs', 'Python', 'C++', 'AI for Animation', 'Games']
 # Only projects other people used or played, or that won or scored something (Josh 11/16).
 PROJECTS = [  # (site poster, slug on the site, title, result, tags)
-    ('unomi-tracking', 'unomi', 'UNOMi', '2.8x faster motion capture, same accuracy', 'SWE INTERN · CV · AZURE GPUS'),
+    ('unomi-tracking', 'unomi', 'UNOMi', '2.8x faster motion capture, same accuracy', 'AI & CLOUD ENGINEER · CV · GPUS'),
     ('trust-no-one', 'trust-no-one', 'Trust No One', 'Placed #9 of 2,253 games', 'UNITY · C# · TEAM LEAD'),
     ('nanotsfm-forecast', 'nanotsfm-forecasting', 'nanoTSFM Forecasting',
      'Holds the nanoTSFM world record', 'PYTORCH · FORECASTING'),
