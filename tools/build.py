@@ -88,7 +88,7 @@ def header():
 <path class="draw" pathLength="1" d="{ghost}" fill="none" stroke="#5b6b88" stroke-width="1.4"/>
 <path class="draw" pathLength="1" d="{main}" fill="none" stroke="{ACCENT}" stroke-width="2.4"/>
 {keys}
-<g class="head"><circle cx="0" cy="{tick_y-26}" r="5" fill="{BRIGHT}"/><line x1="0" y1="{tick_y-20}" x2="0" y2="{band-10}" stroke="{BRIGHT}" stroke-opacity=".35"/></g>
+<g class="head"><circle cx="0" cy="{tick_y}" r="5" fill="{BRIGHT}"/><line x1="0" y1="{tick_y+6}" x2="0" y2="{band-10}" stroke="{BRIGHT}" stroke-opacity=".35"/></g>
 <line x1="0" y1="{band}" x2="{W}" y2="{band}" stroke="{FG}" stroke-opacity=".14"/>
 <text class="name" x="40" y="{name_y}">Josh Wright</text>
 <text class="role" x="44" y="{role_y}" xml:space="preserve">AI ENGINEER  ·  MAKING COOL STUFF  ·  ASU CS '27</text>
@@ -183,12 +183,12 @@ def about():
     H = 96 + len(lines) * lh + 40
     text = ''.join(f'<text x="40" y="{96 + i * lh}" {fixed(l, 24)}>{esc(l)}</text>' for i, l in enumerate(lines))
     look = 96 + len(lines) * lh + 10
-    want = 'LOOKING FOR  NEW GRAD GAME DEV · GAMEPLAY · ANIMATION TOOLS · GAME AI'
+    want = 'LOOKING FOR  NEW GRAD AI ENGINEER · MACHINE LEARNING · COMPUTER VISION · AI AGENTS'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{esc(ABOUT)}">
 <rect width="{W}" height="{H}" fill="{BG}"/>
 <text x="40" y="48" style="font:500 14px {MONO};letter-spacing:3px;fill:{BRIGHT}">01  ABOUT</text>
 <g style="font:400 24px {SANS};fill:{FG}">{text}</g>
-<text x="40" y="{look}" {fixed(want, 14, mono=True, spacing=2)} style="font:500 14px {MONO};letter-spacing:2px;fill:{MUTED}">LOOKING FOR  <tspan fill="{FG}">NEW GRAD GAME DEV · GAMEPLAY · ANIMATION TOOLS · GAME AI</tspan></text>
+<text x="40" y="{look}" {fixed(want, 14, mono=True, spacing=2)} style="font:500 14px {MONO};letter-spacing:2px;fill:{MUTED}">LOOKING FOR  <tspan fill="{FG}">NEW GRAD AI ENGINEER · MACHINE LEARNING · COMPUTER VISION · AI AGENTS</tspan></text>
 <line x1="0" y1="{H-0.5}" x2="{W}" y2="{H-0.5}" stroke="{FG}" stroke-opacity=".14"/>
 </svg>'''
 
