@@ -2,8 +2,11 @@
 
     py -3.12 tools/build.py [path to the site repo]
 
-Everything comes from the site: script.js (tagline, About, links) and data/projects.json (order, summaries, stats),
-plus the lighthouse photo and each project's video poster. Nothing is typed in here twice.
+Everything comes from the site: script.js (tagline, links) and data/projects.json (order, titles, stats), plus the
+square photo and each project's hand-picked poster. Nothing is typed in here twice.
+
+Josh 12/18: "its just too long" and "I shouldnt have to scroll to see my github projects". The README is one banner,
+every project as a card four across in the site's order, and one row of links, so the pinned repos sit right under it.
 
 GitHub shows README images as plain <img>, which cannot load webfonts, so every word is drawn as Inter outlines with
 HarfBuzz shaping and kerning. Inter is the site's typeface; the variable font file is found from INTER_FONT or the
@@ -25,7 +28,8 @@ from fontTools.ttLib import TTFont
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / 'JoshWright22.github.io'
+# The site's working copy with the newest build. JoshWright22.github.io's own checkout may sit on an older branch.
+SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else next(p for p in (ROOT.parent / 'site-opus', ROOT.parent / 'JoshWright22.github.io') if p.exists())
 OUT = ROOT / 'assets'
 SITE_URL = 'https://joshwright22.github.io'
 EMAIL = 'joshwright0322@gmail.com'
@@ -180,24 +184,6 @@ ICONS = {
 }
 
 
-# Clips where 40% lands on a bad frame get their own time in seconds. UNOMi's 40% frame cuts the performer's head off.
-STILL_AT = {'unomi': 1.0}
-
-
-def still(clip):
-    """A frame from 40% into the clip. The site's posters are each loop's first frame, which for a crossfade loop can
-    be nearly black; the README has no video, so it shows a frame from the middle instead."""
-    if Path(clip).stem in STILL_AT:
-        png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(STILL_AT[Path(clip).stem]), '-i', str(clip), '-frames:v', '1',
-                              '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True, check=True).stdout
-        return io.BytesIO(png)
-    length = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(clip)],
-                                  capture_output=True, text=True, check=True).stdout.strip())
-    png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{length * 0.4:.2f}', '-i', str(clip), '-frames:v', '1',
-                          '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True, check=True).stdout
-    return io.BytesIO(png)
-
-
 def icon_path(name):
     return ICONS[name]
 
@@ -223,132 +209,6 @@ def rise(inner, delay=0.0, dy=14):
 
 
 # ---------- The pieces ----------
-def hero(t, data, photo):
-    W, H = 1000, 540
-    p = 220
-    name, _ = text('Josh Wright', W / 2, 372, 92, t['fg'], 600, -0.015, 'middle')
-    tag, _ = text(data['tagline'], W / 2, 436, 38, t['soft'], 400, -0.005, 'middle')
-    site, _ = text('joshwright22.github.io ›', W / 2, 500, 24, t['sky'], 400, 0, 'middle')
-    img = (f'<clipPath id="ph"><rect x="{(W - p) / 2}" y="40" width="{p}" height="{p}" rx="{p * 0.22:.1f}"/></clipPath>'
-           f'<image href="{photo}" x="{(W - p) / 2}" y="40" width="{p}" height="{p}" clip-path="url(#ph)"/>')
-    return svg(W, H, rise(img, 0) + rise(name, 0.12) + rise(tag, 0.24) + rise(site, 0.36), f"Josh Wright. {data['tagline']}")
-
-
-def about(t, data):
-    W, size, lh, maxw = 1000, 34, 1.5, 860
-    lines = wrap(data['about'], size, maxw)
-    top = 40
-    body = ''.join(text(l, W / 2, top + size + i * size * lh, size, t['fg'], 400, -0.01, 'middle')[0]
-                   for i, l in enumerate(lines))
-    H = round(top + size + (len(lines) - 1) * size * lh + 48)
-    return svg(W, H, rise(body, 0.1), data['about'])
-
-
-def headline(t, words, label=None):
-    W, H = 1000, 150
-    h, _ = text(words, W / 2, 100, 64, t['fg'], 600, -0.009, 'middle')
-    return svg(W, H, rise(h), label or words)
-
-
-def stats_block(t, stats, x, y, col_w, vsize, lsize):
-    """Stat values with their Title Case labels, side by side, each label wrapped to its column."""
-    out, h = '', 0
-    for i, s in enumerate(stats):
-        cx = x + i * col_w
-        v, _ = text(s['value'], cx, y + vsize, vsize, t['fg'], 600, -0.01)
-        out += v
-        lines = wrap(title(s['label']), lsize, col_w - 20)
-        for j, l in enumerate(lines):
-            out += text(l, cx, y + vsize + 14 + lsize + j * lsize * 1.3, lsize, t['grey'])[0]
-        h = max(h, vsize + 14 + lsize + (len(lines) - 1) * lsize * 1.3)
-    return out, h
-
-
-def module(t, p, poster, idx):
-    """A featured project: the video's poster on the left, what it is and its results on the right."""
-    W = 1000
-    pw, ph = 540, round(540 * 9 / 16)
-    tx, tw = 600, 380
-    parts, y = [], 0
-    parts.append(text(title(p['category']), tx, y + 22, 22, t['grey'])[0]); y += 22 + 18
-    tl = wrap(p['title'], 46, tw, 600, -0.009)
-    for l in tl:
-        parts.append(text(l, tx, y + 46, 46, t['fg'], 600, -0.009)[0]); y += 46 * 1.12
-    y += 14
-    sl = wrap(p['summary'], 26, tw)
-    for l in sl:
-        parts.append(text(l, tx, y + 26, 26, t['soft'])[0]); y += 26 * 1.4
-    if p.get('stats'):
-        y += 22
-        sb, sh = stats_block(t, p['stats'], tx, y, tw / max(2, len(p['stats'])), 44, 18)
-        parts.append(sb); y += sh
-    y += 24
-    parts.append(text('Learn More ›', tx, y + 22, 22, t['sky'])[0]); y += 22
-    H = round(max(ph, y) + 56)
-    ty = (H - y) / 2
-    py = (H - ph) / 2
-    media = (f'<clipPath id="m{idx}"><rect x="20" y="{py}" width="{pw}" height="{ph}" rx="{RADIUS}"/></clipPath>'
-             f'<g clip-path="url(#m{idx})"><rect x="20" y="{py}" width="{pw}" height="{ph}" fill="{t["panel"]}"/>'
-             f'<image href="{poster}" x="20" y="{py}" width="{pw}" height="{ph}" preserveAspectRatio="xMidYMid slice">'
-             f'<animateTransform attributeName="transform" type="scale" values="1;1.04;1" dur="16s" repeatCount="indefinite" '
-             f'additive="sum"/></image></g>')
-    # The slow push-in hints at the video on the site; it zooms about the poster's center.
-    body = rise(_centered_zoom(media, 20 + pw / 2, py + ph / 2), 0.05) + rise(f'<g transform="translate(0 {ty:.1f})">{"".join(parts)}</g>', 0.15)
-    label = f"{p['title']}. {p['summary']}" + ''.join(f" {s['value']} {s['label']}." for s in p.get('stats', []))
-    return svg(W, H, body, label)
-
-
-def _centered_zoom(media, cx, cy):
-    # Turns the poster's scale animation into a zoom about its center: translate to the center, scale, translate back.
-    return media.replace(
-        '<animateTransform attributeName="transform" type="scale" values="1;1.04;1" dur="16s" repeatCount="indefinite" additive="sum"/>',
-        f'<animateTransform attributeName="transform" type="translate" values="0 0;{-cx * 0.04:.1f} {-cy * 0.04:.1f};0 0" '
-        f'dur="16s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="{EASE};{EASE}"/>'
-        f'<animateTransform attributeName="transform" type="scale" values="1;1.04;1" dur="16s" repeatCount="indefinite" '
-        f'additive="sum" calcMode="spline" keyTimes="0;0.5;1" keySplines="{EASE};{EASE}"/>')
-
-
-def card(t, p, poster, idx, height=None):
-    """A grid project on the site's card template: eyebrow, title, one-line summary, a fixed stat slot."""
-    M, W = 10, 500
-    mh = round(W * 9 / 16)
-    pad, inner = 28, W - 56
-    parts, y = [], mh + pad
-    parts.append(text(title(p['category']), M + pad, y + 20, 20, t['grey'])[0]); y += 20 + 14
-    tl = clamp_lines(wrap(p['title'], 32, inner, 600, -0.009), 2, 32, inner, 600)
-    for l in tl:
-        parts.append(text(l, M + pad, y + 32, 32, t['fg'], 600, -0.009)[0]); y += 32 * 1.15
-    y += (2 - len(tl)) * 32 * 1.15 + 10
-    sl = clamp_lines(wrap(p['summary'], 22, inner), 2, 22, inner)
-    for l in sl:
-        parts.append(text(l, M + pad, y + 22, 22, t['soft'])[0]); y += 22 * 1.4
-    y += (2 - len(sl)) * 22 * 1.4 + 18
-    if p.get('stats'):
-        s = p['stats'][0]
-        v, vw = text(s['value'], M + pad, y + 34, 34, t['fg'], 600, -0.01)
-        parts.append(v)
-        lab = clamp_lines(wrap(title(s['label']), 17, inner - vw - 12), 1, 17, inner - vw - 12)[0]
-        parts.append(text(lab, M + pad + vw + 12, y + 34, 17, t['grey'])[0])
-    y += 34 + pad
-    H = height or round(y)
-    body = (f'<clipPath id="c{idx}"><rect x="{M}" y="0" width="{W}" height="{H}" rx="{RADIUS}"/></clipPath>'
-            f'<g clip-path="url(#c{idx})"><rect x="{M}" y="0" width="{W}" height="{H}" fill="{t["panel"]}"/>'
-            f'<image href="{poster}" x="{M}" y="0" width="{W}" height="{mh}" preserveAspectRatio="xMidYMid slice"/></g>'
-            + ''.join(parts))
-    label = f"{p['title']}. {p['summary']}" + ''.join(f" {s['value']} {s['label']}." for s in p.get('stats', [])[:1])
-    return svg(W + 2 * M, H + 2 * M, f'<g transform="translate(0 {M})">{rise(body, 0.05 * (idx % 2))}</g>', label), round(y)
-
-
-def youtube_link(t):
-    W, H = 1000, 150
-    bw = 460
-    x0 = (W - bw) / 2
-    logo = icon_path('youtube')
-    body = (f'<rect x="{x0}" y="15" width="{bw}" height="120" rx="{RADIUS}" fill="{t["panel"]}"/>'
-            f'<g transform="translate({x0 + 36} 45) scale(2.5)" fill="#ff3b30"><path d="{logo}"/></g>'
-            + text('YouTube', x0 + 130, 66, 18, t['grey'])[0]
-            + text('Watch on YouTube ›', x0 + 130, 102, 30, t['fg'], 600, -0.01)[0])
-    return svg(W, H, rise(body), 'Watch on YouTube')
 
 
 def mail_icon(c):
@@ -369,10 +229,47 @@ def globe_icon(c):
 def small_link(t, name, icon):
     W, H = 160, 150
     drawn = {'mail': mail_icon, 'linkedin': linkedin_icon, 'globe': globe_icon}
-    glyph = drawn[icon](t['icon']) if icon in drawn else f'<path fill="{t["icon"]}" d="{icon_path(icon)}"/>'
-    body = (f'<g opacity="0.6" transform="translate({W / 2 - 24} 30) scale(2)">{glyph}</g>'
+    glyph = drawn[icon](t['icon']) if icon in drawn else f'<path fill="{'#ff3b30' if icon == 'youtube' else t["icon"]}" d="{icon_path(icon)}"/>'
+    body = (f'<g opacity="{1 if icon == 'youtube' else 0.6}" transform="translate({W / 2 - 24} 30) scale(2)">{glyph}</g>'
             + text(name, W / 2, 120, 20, t['grey'], 400, 0, 'middle')[0])
     return svg(W, H, rise(body, 0.1), name)
+
+
+def banner(t, data, photo):
+    """One row: the rounded square photo, the name and the tagline. Replaces the tall centered hero and About."""
+    W, H, p = 1000, 190, 150
+    img = (f'<clipPath id="ph"><rect x="20" y="20" width="{p}" height="{p}" rx="{p * 0.22:.1f}"/></clipPath>'
+           f'<image href="{photo}" x="20" y="20" width="{p}" height="{p}" clip-path="url(#ph)"/>')
+    name, _ = text('Josh Wright', 205, 100, 66, t['fg'], 600, -0.015)
+    tag, _ = text(data['tagline'], 207, 150, 30, t['soft'], 400, -0.005)
+    return svg(W, H, rise(img, 0) + rise(name, 0.1) + rise(tag, 0.2), f"Josh Wright. {data['tagline']}")
+
+
+def tile(t, p, poster, idx, height=None, rows=2):
+    """A project as a small card, four across: the poster, the title in up to two lines and the top number."""
+    M, W = 8, 480
+    mh = round(W * 9 / 16)
+    pad, inner = 24, W - 48
+    parts, y = [], mh + 22
+    tl = clamp_lines(wrap(p['title'], 31, inner, 600, -0.009), rows, 31, inner, 600)
+    for l in tl:
+        parts.append(text(l, M + pad, y + 31, 31, t['fg'], 600, -0.009)[0]); y += 31 * 1.18
+    y += (rows - len(tl)) * 31 * 1.18 + 12
+    if p.get('stats'):
+        st = p['stats'][0]
+        v, vw = text(st['value'], M + pad, y + 30, 30, t['fg'], 600, -0.01)
+        parts.append(v)
+        room = inner - vw - 10
+        lab = clamp_lines(wrap(title(st['label']), 19, room), 1, 19, room)[0]
+        parts.append(text(lab, M + pad + vw + 10, y + 30, 19, t['grey'])[0])
+    y += 30 + pad
+    H = height or round(y)
+    body = (f'<clipPath id="t{idx}"><rect x="{M}" y="0" width="{W}" height="{H}" rx="{RADIUS}"/></clipPath>'
+            f'<g clip-path="url(#t{idx})"><rect x="{M}" y="0" width="{W}" height="{H}" fill="{t["panel"]}"/>'
+            f'<image href="{poster}" x="{M}" y="0" width="{W}" height="{mh}" preserveAspectRatio="xMidYMid slice"/></g>'
+            + ''.join(parts))
+    label = f"{p['title']}. {p['summary']}" + ''.join(f" {x['value']} {x['label']}." for x in p.get('stats', [])[:1])
+    return svg(W + 2 * M, H + 2 * M, f'<g transform="translate(0 {M})">{rise(body, 0.04 * (idx % 4))}</g>', label), round(y)
 
 
 # ---------- README ----------
@@ -386,10 +283,10 @@ def main():
     projects = data['projects']
     links = {l['text']: l['url'] for l in data['links']}
     photo = jpeg(SITE / 'assets' / 'pfp-square.jpg', 440)
-    posters = {p['slug']: jpeg(still(SITE / 'assets' / 'clips' / f"{p['slug']}.webm"), 720, 405, 82) for p in projects}
-    featured = [p for p in projects if p.get('featured')]
-    grid = [p for p in projects if not p.get('featured')]
-    socials = [('GitHub', 'github', links['GitHub']), ('X', 'x', links['X']), ('Instagram', 'instagram', links['Instagram']),
+    posters = {p['slug']: jpeg(SITE / 'assets' / 'clips' / f"{p['slug']}-poster.jpg", 480, 270, 82) for p in projects}
+    # Josh's order, as on the site: the featured projects first, then the rest.
+    ordered = [p for p in projects if p.get('featured')] + [p for p in projects if not p.get('featured')]
+    socials = [('YouTube', 'youtube', links['YouTube']), ('GitHub', 'github', links['GitHub']), ('X', 'x', links['X']), ('Instagram', 'instagram', links['Instagram']),
                ('LinkedIn', 'linkedin', links['LinkedIn']), ('Email', 'mail', f'mailto:{EMAIL}'), ('Site', 'globe', SITE_URL + '/')]
 
     for old in OUT.glob('*.svg'):
@@ -399,32 +296,20 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         for old in d.glob('*.svg'):
             old.unlink()
-        (d / 'hero.svg').write_text(hero(t, data, photo), encoding='utf-8')
-        (d / 'about.svg').write_text(about(t, data), encoding='utf-8')
-        (d / 'projects.svg').write_text(headline(t, 'Projects.'), encoding='utf-8')
-        (d / 'more.svg').write_text(headline(t, 'More Projects.'), encoding='utf-8')
-        (d / 'hello.svg').write_text(headline(t, 'Say Hello.'), encoding='utf-8')
-        for i, p in enumerate(featured):
-            (d / f"module-{p['slug']}.svg").write_text(module(t, p, posters[p['slug']], i), encoding='utf-8')
-        tallest = max(card(t, p, posters[p['slug']], i)[1] for i, p in enumerate(grid))
-        for i, p in enumerate(grid):
-            (d / f"card-{p['slug']}.svg").write_text(card(t, p, posters[p['slug']], i, tallest)[0], encoding='utf-8')
-        (d / 'link-youtube.svg').write_text(youtube_link(t), encoding='utf-8')
+        (d / 'banner.svg').write_text(banner(t, data, photo), encoding='utf-8')
+        # Title room is one line when every title fits on one, else two, so all cards stay one height.
+        rows = max(len(wrap(p['title'], 31, 432, 600, -0.009)) for p in ordered)
+        tallest = max(tile(t, p, posters[p['slug']], i, rows=rows)[1] for i, p in enumerate(ordered))
+        for i, p in enumerate(ordered):
+            (d / f"card-{p['slug']}.svg").write_text(tile(t, p, posters[p['slug']], i, tallest, rows)[0], encoding='utf-8')
         for name, icon, _ in socials:
             (d / f'link-{name.lower()}.svg').write_text(small_link(t, name, icon), encoding='utf-8')
 
     page = lambda slug: f'{SITE_URL}/projects/{slug}/'
     alt = lambda p: f"{p['title']}. {p['summary']}" + ''.join(f" {s['value']} {s['label']}." for s in p.get('stats', []))
-    md = [f'<a href="{SITE_URL}/">{pic("hero", "Josh Wright. " + data["tagline"], "100%")}</a>',
-          f'<a href="{SITE_URL}/#about">{pic("about", data["about"], "100%")}</a>',
-          pic('projects', 'Projects.', '100%')]
-    md += [f'<a href="{page(p["slug"])}">{pic("module-" + p["slug"], alt(p), "100%")}</a>' for p in featured]
-    md.append(pic('more', 'More Projects.', '100%'))
-    md.append('<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "49%")}</a>' for p in grid) + '</p>')
-    md.append(pic('hello', 'Say Hello.', '100%'))
-    md.append(f'<a href="{links["YouTube"]}">{pic("link-youtube", "YouTube", "100%")}</a>')
-    md.append('<p align="center">' + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "15%")}</a>'
-                                             for name, _, url in socials) + '</p>')
+    md = [f'<a href="{SITE_URL}/">{pic("banner", "Josh Wright. " + data["tagline"], "100%")}</a>',
+          '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "24%")}</a>' for p in ordered) + '</p>',
+          '<p>' + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "9%")}</a>' for name, _, url in socials) + '</p>']
     (ROOT / 'README.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     total = sum(f.stat().st_size for f in OUT.rglob('*.svg'))
     print(f'{len(list(OUT.rglob("*.svg")))} images, {total / 1e6:.1f} MB, from {SITE}')
