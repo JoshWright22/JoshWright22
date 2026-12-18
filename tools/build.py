@@ -6,7 +6,7 @@ Everything comes from the site: script.js (tagline, links) and data/projects.jso
 each project's hand-picked poster. Nothing is typed in here twice.
 
 Josh 12/18: "its just too long" and "I shouldnt have to scroll to see my github projects". The README is one row with the name, tagline and links,
-then every project as a card four across in the site's order with its title and summary, so the pinned repos sit right under it.
+then every project as a short card three across in the site's order with its title and summary, so the pinned repos sit right under it.
 
 GitHub shows README images as plain <img>, which cannot load webfonts, so every word is drawn as Inter outlines with
 HarfBuzz shaping and kerning. Inter is the site's typeface; the variable font file is found from INTER_FONT or the
@@ -244,27 +244,29 @@ def banner(t, data):
     return svg(W, H, rise(name, 0) + rise(tag, 0.1), f"Josh Wright. {data['tagline']}")
 
 
-def tile(t, p, poster, idx, height=None, rows=2):
-    """A project as a small card, four across: the poster, the title and the one-sentence summary. No numbers on the
-    README (Josh 12/18: "need to have the cards and the dsecription no need for numbers on the readme")."""
-    M, W = 8, 480
-    mh = round(W * 9 / 16)
-    pad, inner = 24, W - 48
-    parts, y = [], mh + 22
-    tl = clamp_lines(wrap(p['title'], 31, inner, 600, -0.009), rows, 31, inner, 600)
-    for l in tl:
-        parts.append(text(l, M + pad, y + 31, 31, t['fg'], 600, -0.009)[0]); y += 31 * 1.18
-    y += (rows - len(tl)) * 31 * 1.18 + 8
-    sl = clamp_lines(wrap(p['summary'], 24, inner), 3, 24, inner)
-    for l in sl:
-        parts.append(text(l, M + pad, y + 24, 24, t['soft'])[0]); y += 24 * 1.35
-    y += (3 - len(sl)) * 24 * 1.35 + pad
+def tile(t, p, poster, idx, height=None):
+    """A project as a short card, three across: the poster on the left, the title and the one-sentence summary beside
+    it. Short enough that all projects and the pinned repos fit one screen (Josh 12/18: "I shouldnt have to scroll to
+    see my github projects"). No numbers on the README (Josh 12/18: "need to have the cards and the dsecription no need
+    for numbers on the readme")."""
+    M, W, P = 8, 800, 16
+    tw, th = 352, 198
+    x0 = P + tw + 22
+    inner = W - x0 - 20
+    parts, y = [], P + 4
+    for l in clamp_lines(wrap(p['title'], 34, inner, 600, -0.009), 2, 34, inner, 600):
+        parts.append(text(l, M + x0, y + 34, 34, t['fg'], 600, -0.009)[0]); y += 34 * 1.18
+    y += 8
+    for l in clamp_lines(wrap(p['summary'], 28, inner), 4, 28, inner):
+        parts.append(text(l, M + x0, y + 28, 28, t['soft'])[0]); y += 28 * 1.3
+    y = max(y + P, th + 2 * P)
     H = height or round(y)
-    body = (f'<clipPath id="t{idx}"><rect x="{M}" y="0" width="{W}" height="{H}" rx="{RADIUS}"/></clipPath>'
-            f'<g clip-path="url(#t{idx})"><rect x="{M}" y="0" width="{W}" height="{H}" fill="{t["panel"]}"/>'
-            f'<image href="{poster}" x="{M}" y="0" width="{W}" height="{mh}" preserveAspectRatio="xMidYMid slice"/></g>'
-            + ''.join(parts))
-    return svg(W + 2 * M, H + 2 * M, f'<g transform="translate(0 {M})">{rise(body, 0.04 * (idx % 4))}</g>',
+    ty = (H - th) / 2
+    body = (f'<rect x="{M}" y="0" width="{W}" height="{H}" rx="{RADIUS}" fill="{t["panel"]}"/>'
+            f'<clipPath id="t{idx}"><rect x="{M + P}" y="{ty}" width="{tw}" height="{th}" rx="{RADIUS * 0.6:.1f}"/></clipPath>'
+            f'<image href="{poster}" x="{M + P}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#t{idx})" '
+            f'preserveAspectRatio="xMidYMid slice"/>' + ''.join(parts))
+    return svg(W + 2 * M, H + 2 * M, f'<g transform="translate(0 {M})">{rise(body, 0.04 * (idx % 3))}</g>',
                f"{p['title']}. {p['summary']}"), round(y)
 
 
@@ -292,11 +294,9 @@ def main():
         for old in d.glob('*.svg'):
             old.unlink()
         (d / 'banner.svg').write_text(banner(t, data), encoding='utf-8')
-        # Title room is one line when every title fits on one, else two, so all cards stay one height.
-        rows = max(len(wrap(p['title'], 31, 432, 600, -0.009)) for p in ordered)
-        tallest = max(tile(t, p, posters[p['slug']], i, rows=rows)[1] for i, p in enumerate(ordered))
+        tallest = max(tile(t, p, posters[p['slug']], i)[1] for i, p in enumerate(ordered))
         for i, p in enumerate(ordered):
-            (d / f"card-{p['slug']}.svg").write_text(tile(t, p, posters[p['slug']], i, tallest, rows)[0], encoding='utf-8')
+            (d / f"card-{p['slug']}.svg").write_text(tile(t, p, posters[p['slug']], i, tallest)[0], encoding='utf-8')
         for name, icon, _ in socials:
             (d / f'link-{name.lower()}.svg').write_text(small_link(t, name, icon), encoding='utf-8')
 
@@ -305,7 +305,7 @@ def main():
     # One short row on top, the name and tagline then the links, YouTube first; then every project.
     md = [f'<p><a href="{SITE_URL}/">{pic("banner", "Josh Wright. " + data["tagline"], "48%")}</a>'
           + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "7%")}</a>' for name, _, url in socials) + '</p>',
-          '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "24%")}</a>' for p in ordered) + '</p>']
+          '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "32%")}</a>' for p in ordered) + '</p>']
     (ROOT / 'README.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     total = sum(f.stat().st_size for f in OUT.rglob('*.svg'))
     print(f'{len(list(OUT.rglob("*.svg")))} images, {total / 1e6:.1f} MB, from {SITE}')
