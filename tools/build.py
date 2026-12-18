@@ -287,7 +287,7 @@ def main():
     posters = {p['slug']: jpeg(SITE / 'assets' / 'clips' / f"{p['slug']}-poster.jpg", 480, 270, 82) for p in projects}
     # Josh's order, as on the site: the featured projects first, then the rest.
     ordered = [p for p in projects if p.get('featured')] + [p for p in projects if not p.get('featured')]
-    socials = [('YouTube', 'youtube', links['YouTube']), ('GitHub', 'github', links['GitHub']), ('X', 'x', links['X']), ('Instagram', 'instagram', links['Instagram']),
+    socials = [('YouTube', 'youtube', links['YouTube']), ('X', 'x', links['X']), ('Instagram', 'instagram', links['Instagram']),
                ('LinkedIn', 'linkedin', links['LinkedIn']), ('Email', 'mail', f'mailto:{EMAIL}'), ('Site', 'globe', SITE_URL + '/')]
 
     for old in OUT.glob('*.svg'):
@@ -316,7 +316,7 @@ def main():
     alt = lambda p: f"{p['title']}. {p['summary']}"
     # One short row on top, the name and tagline then the links, YouTube first; then every project.
     md = [f'<p><a href="{SITE_URL}/">{pic("banner", "Josh Wright. " + data["tagline"], "48%")}</a>'
-          + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "7%")}</a>' for name, _, url in socials) + '</p>',
+          + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "8.3%")}</a>' for name, _, url in socials) + '</p>',
           '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "32%")}</a>' for p in ordered) + '</p>']
     (ROOT / 'README.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     total = sum(f.stat().st_size for f in OUT.rglob('*.svg'))
