@@ -14,6 +14,7 @@ copy that ships with Blender. Every image comes in a dark and a light version, c
 through <picture>, so nothing sits in a box that fights the page.
 """
 import base64
+import hashlib
 import io
 import json
 import os
@@ -272,8 +273,10 @@ def tile(t, p, poster, idx, height=None):
 
 # ---------- README ----------
 def pic(name, alt, w):
-    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg">'
-            f'<img src="assets/light/{name}.svg" alt="{esc(alt)}" width="{w}"></picture>')
+    # GitHub caches each image URL for a few minutes, so a changed image gets a new URL from its content hash.
+    v = lambda theme: hashlib.sha1((OUT / theme / f'{name}.svg').read_bytes()).hexdigest()[:8]
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg?v={v("dark")}">'
+            f'<img src="assets/light/{name}.svg?v={v("light")}" alt="{esc(alt)}" width="{w}"></picture>')
 
 
 def main():
