@@ -21,7 +21,7 @@ def main():
                 ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=theme,
                                     device_scale_factor=2 if name == "mobile" else 1)
                 page = ctx.new_page()
-                page.goto(URL, wait_until="load")
+                page.goto(URL, wait_until="domcontentloaded", timeout=60000)
                 readme = page.locator("article.markdown-body").first
                 readme.wait_for(timeout=20000)
                 for y in range(0, 9000, 500):

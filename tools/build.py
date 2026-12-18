@@ -2,11 +2,11 @@
 
     py -3.12 tools/build.py [path to the site repo]
 
-Everything comes from the site: script.js (tagline, links) and data/projects.json (order, titles, stats), plus the
+Everything comes from the site: script.js (tagline, links) and data/projects.json (order, titles, summaries), plus the
 square photo and each project's hand-picked poster. Nothing is typed in here twice.
 
 Josh 12/18: "its just too long" and "I shouldnt have to scroll to see my github projects". The README is one banner,
-every project as a card four across in the site's order, and one row of links, so the pinned repos sit right under it.
+every project as a card four across in the site's order with its title and summary, and one row of links, so the pinned repos sit right under it.
 
 GitHub shows README images as plain <img>, which cannot load webfonts, so every word is drawn as Inter outlines with
 HarfBuzz shaping and kerning. Inter is the site's typeface; the variable font file is found from INTER_FONT or the
@@ -246,7 +246,8 @@ def banner(t, data, photo):
 
 
 def tile(t, p, poster, idx, height=None, rows=2):
-    """A project as a small card, four across: the poster, the title in up to two lines and the top number."""
+    """A project as a small card, four across: the poster, the title and the one-sentence summary. No numbers on the
+    README (Josh 12/18: "need to have the cards and the dsecription no need for numbers on the readme")."""
     M, W = 8, 480
     mh = round(W * 9 / 16)
     pad, inner = 24, W - 48
@@ -254,22 +255,18 @@ def tile(t, p, poster, idx, height=None, rows=2):
     tl = clamp_lines(wrap(p['title'], 31, inner, 600, -0.009), rows, 31, inner, 600)
     for l in tl:
         parts.append(text(l, M + pad, y + 31, 31, t['fg'], 600, -0.009)[0]); y += 31 * 1.18
-    y += (rows - len(tl)) * 31 * 1.18 + 12
-    if p.get('stats'):
-        st = p['stats'][0]
-        v, vw = text(st['value'], M + pad, y + 30, 30, t['fg'], 600, -0.01)
-        parts.append(v)
-        room = inner - vw - 10
-        lab = clamp_lines(wrap(title(st['label']), 19, room), 1, 19, room)[0]
-        parts.append(text(lab, M + pad + vw + 10, y + 30, 19, t['grey'])[0])
-    y += 30 + pad
+    y += (rows - len(tl)) * 31 * 1.18 + 8
+    sl = clamp_lines(wrap(p['summary'], 24, inner), 3, 24, inner)
+    for l in sl:
+        parts.append(text(l, M + pad, y + 24, 24, t['soft'])[0]); y += 24 * 1.35
+    y += (3 - len(sl)) * 24 * 1.35 + pad
     H = height or round(y)
     body = (f'<clipPath id="t{idx}"><rect x="{M}" y="0" width="{W}" height="{H}" rx="{RADIUS}"/></clipPath>'
             f'<g clip-path="url(#t{idx})"><rect x="{M}" y="0" width="{W}" height="{H}" fill="{t["panel"]}"/>'
             f'<image href="{poster}" x="{M}" y="0" width="{W}" height="{mh}" preserveAspectRatio="xMidYMid slice"/></g>'
             + ''.join(parts))
-    label = f"{p['title']}. {p['summary']}" + ''.join(f" {x['value']} {x['label']}." for x in p.get('stats', [])[:1])
-    return svg(W + 2 * M, H + 2 * M, f'<g transform="translate(0 {M})">{rise(body, 0.04 * (idx % 4))}</g>', label), round(y)
+    return svg(W + 2 * M, H + 2 * M, f'<g transform="translate(0 {M})">{rise(body, 0.04 * (idx % 4))}</g>',
+               f"{p['title']}. {p['summary']}"), round(y)
 
 
 # ---------- README ----------
@@ -306,7 +303,7 @@ def main():
             (d / f'link-{name.lower()}.svg').write_text(small_link(t, name, icon), encoding='utf-8')
 
     page = lambda slug: f'{SITE_URL}/projects/{slug}/'
-    alt = lambda p: f"{p['title']}. {p['summary']}" + ''.join(f" {s['value']} {s['label']}." for s in p.get('stats', []))
+    alt = lambda p: f"{p['title']}. {p['summary']}"
     md = [f'<a href="{SITE_URL}/">{pic("banner", "Josh Wright. " + data["tagline"], "100%")}</a>',
           '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "24%")}</a>' for p in ordered) + '</p>',
           '<p>' + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "9%")}</a>' for name, _, url in socials) + '</p>']
