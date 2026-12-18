@@ -3,10 +3,10 @@
     py -3.12 tools/build.py [path to the site repo]
 
 Everything comes from the site: script.js (tagline, links) and data/projects.json (order, titles, summaries), plus the
-square photo and each project's hand-picked poster. Nothing is typed in here twice.
+each project's hand-picked poster. Nothing is typed in here twice.
 
-Josh 12/18: "its just too long" and "I shouldnt have to scroll to see my github projects". The README is one banner,
-every project as a card four across in the site's order with its title and summary, and one row of links, so the pinned repos sit right under it.
+Josh 12/18: "its just too long" and "I shouldnt have to scroll to see my github projects". The README is one row with the name, tagline and links,
+then every project as a card four across in the site's order with its title and summary, so the pinned repos sit right under it.
 
 GitHub shows README images as plain <img>, which cannot load webfonts, so every word is drawn as Inter outlines with
 HarfBuzz shaping and kerning. Inter is the site's typeface; the variable font file is found from INTER_FONT or the
@@ -227,22 +227,21 @@ def globe_icon(c):
 
 
 def small_link(t, name, icon):
-    W, H = 160, 150
+    """A link icon with no label, sized to sit in the banner row. The link's name is its alt text."""
+    W, H = 100, 120
     drawn = {'mail': mail_icon, 'linkedin': linkedin_icon, 'globe': globe_icon}
     glyph = drawn[icon](t['icon']) if icon in drawn else f'<path fill="{'#ff3b30' if icon == 'youtube' else t["icon"]}" d="{icon_path(icon)}"/>'
-    body = (f'<g opacity="{1 if icon == 'youtube' else 0.6}" transform="translate({W / 2 - 24} 30) scale(2)">{glyph}</g>'
-            + text(name, W / 2, 120, 20, t['grey'], 400, 0, 'middle')[0])
+    body = f'<g opacity="{1 if icon == 'youtube' else 0.7}" transform="translate({W / 2 - 24} {H / 2 - 24}) scale(2)">{glyph}</g>'
     return svg(W, H, rise(body, 0.1), name)
 
 
-def banner(t, data, photo):
-    """One row: the rounded square photo, the name and the tagline. Replaces the tall centered hero and About."""
-    W, H, p = 1000, 190, 150
-    img = (f'<clipPath id="ph"><rect x="20" y="20" width="{p}" height="{p}" rx="{p * 0.22:.1f}"/></clipPath>'
-           f'<image href="{photo}" x="20" y="20" width="{p}" height="{p}" clip-path="url(#ph)"/>')
-    name, _ = text('Josh Wright', 205, 100, 66, t['fg'], 600, -0.015)
-    tag, _ = text(data['tagline'], 207, 150, 30, t['soft'], 400, -0.005)
-    return svg(W, H, rise(img, 0) + rise(name, 0.1) + rise(tag, 0.2), f"Josh Wright. {data['tagline']}")
+def banner(t, data):
+    """The name and tagline, small enough to share one row with the link icons. GitHub's sidebar already shows the
+    photo, so the banner leaves it out."""
+    W, H = 560, 120
+    name, _ = text('Josh Wright', 4, 60, 52, t['fg'], 600, -0.015)
+    tag, _ = text(data['tagline'], 6, 102, 28, t['soft'], 400, -0.005)
+    return svg(W, H, rise(name, 0) + rise(tag, 0.1), f"Josh Wright. {data['tagline']}")
 
 
 def tile(t, p, poster, idx, height=None, rows=2):
@@ -279,7 +278,6 @@ def main():
     data = load_site()
     projects = data['projects']
     links = {l['text']: l['url'] for l in data['links']}
-    photo = jpeg(SITE / 'assets' / 'pfp-square.jpg', 440)
     posters = {p['slug']: jpeg(SITE / 'assets' / 'clips' / f"{p['slug']}-poster.jpg", 480, 270, 82) for p in projects}
     # Josh's order, as on the site: the featured projects first, then the rest.
     ordered = [p for p in projects if p.get('featured')] + [p for p in projects if not p.get('featured')]
@@ -293,7 +291,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         for old in d.glob('*.svg'):
             old.unlink()
-        (d / 'banner.svg').write_text(banner(t, data, photo), encoding='utf-8')
+        (d / 'banner.svg').write_text(banner(t, data), encoding='utf-8')
         # Title room is one line when every title fits on one, else two, so all cards stay one height.
         rows = max(len(wrap(p['title'], 31, 432, 600, -0.009)) for p in ordered)
         tallest = max(tile(t, p, posters[p['slug']], i, rows=rows)[1] for i, p in enumerate(ordered))
@@ -304,9 +302,10 @@ def main():
 
     page = lambda slug: f'{SITE_URL}/projects/{slug}/'
     alt = lambda p: f"{p['title']}. {p['summary']}"
-    md = [f'<a href="{SITE_URL}/">{pic("banner", "Josh Wright. " + data["tagline"], "100%")}</a>',
-          '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "24%")}</a>' for p in ordered) + '</p>',
-          '<p>' + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "9%")}</a>' for name, _, url in socials) + '</p>']
+    # One short row on top, the name and tagline then the links, YouTube first; then every project.
+    md = [f'<p><a href="{SITE_URL}/">{pic("banner", "Josh Wright. " + data["tagline"], "48%")}</a>'
+          + ''.join(f'<a href="{url}">{pic("link-" + name.lower(), name, "7%")}</a>' for name, _, url in socials) + '</p>',
+          '<p>' + ''.join(f'<a href="{page(p["slug"])}">{pic("card-" + p["slug"], alt(p), "24%")}</a>' for p in ordered) + '</p>']
     (ROOT / 'README.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     total = sum(f.stat().st_size for f in OUT.rglob('*.svg'))
     print(f'{len(list(OUT.rglob("*.svg")))} images, {total / 1e6:.1f} MB, from {SITE}')
