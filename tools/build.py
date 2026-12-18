@@ -272,11 +272,12 @@ def tile(t, p, poster, idx, height=None):
 
 
 # ---------- README ----------
+HASHED = {}   # (theme, name) -> file name with its content hash, filled by main()
+
+
 def pic(name, alt, w):
-    # GitHub caches each image URL for a few minutes, so a changed image gets a new URL from its content hash.
-    v = lambda theme: hashlib.sha1((OUT / theme / f'{name}.svg').read_bytes()).hexdigest()[:8]
-    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg?v={v("dark")}">'
-            f'<img src="assets/light/{name}.svg?v={v("light")}" alt="{esc(alt)}" width="{w}"></picture>')
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/{HASHED["dark", name]}">'
+            f'<img src="assets/light/{HASHED["light", name]}" alt="{esc(alt)}" width="{w}"></picture>')
 
 
 def main():
@@ -302,6 +303,14 @@ def main():
             (d / f"card-{p['slug']}.svg").write_text(tile(t, p, posters[p['slug']], i, tallest)[0], encoding='utf-8')
         for name, icon, _ in socials:
             (d / f'link-{name.lower()}.svg').write_text(small_link(t, name, icon), encoding='utf-8')
+
+    # GitHub's image CDN keeps an old copy for minutes and ignores query strings, so each file name carries a hash of
+    # its content and a changed image always gets a new URL.
+    for theme in THEMES:
+        for svg_file in sorted((OUT / theme).glob('*.svg')):
+            named = f"{svg_file.stem}-{hashlib.sha1(svg_file.read_bytes()).hexdigest()[:8]}.svg"
+            svg_file.rename(svg_file.with_name(named))
+            HASHED[theme, svg_file.stem] = named
 
     page = lambda slug: f'{SITE_URL}/projects/{slug}/'
     alt = lambda p: f"{p['title']}. {p['summary']}"
