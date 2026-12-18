@@ -180,6 +180,24 @@ ICONS = {
 }
 
 
+# Clips where 40% lands on a bad frame get their own time in seconds. UNOMi's 40% frame cuts the performer's head off.
+STILL_AT = {'unomi': 1.0}
+
+
+def still(clip):
+    """A frame from 40% into the clip. The site's posters are each loop's first frame, which for a crossfade loop can
+    be nearly black; the README has no video, so it shows a frame from the middle instead."""
+    if Path(clip).stem in STILL_AT:
+        png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(STILL_AT[Path(clip).stem]), '-i', str(clip), '-frames:v', '1',
+                              '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True, check=True).stdout
+        return io.BytesIO(png)
+    length = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(clip)],
+                                  capture_output=True, text=True, check=True).stdout.strip())
+    png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{length * 0.4:.2f}', '-i', str(clip), '-frames:v', '1',
+                          '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True, check=True).stdout
+    return io.BytesIO(png)
+
+
 def icon_path(name):
     return ICONS[name]
 
@@ -368,7 +386,7 @@ def main():
     projects = data['projects']
     links = {l['text']: l['url'] for l in data['links']}
     photo = jpeg(SITE / 'assets' / 'pfp-square.jpg', 440)
-    posters = {p['slug']: jpeg(SITE / 'assets' / 'clips' / f"{p['slug']}-poster.jpg", 720, 405, 82) for p in projects}
+    posters = {p['slug']: jpeg(still(SITE / 'assets' / 'clips' / f"{p['slug']}.webm"), 720, 405, 82) for p in projects}
     featured = [p for p in projects if p.get('featured')]
     grid = [p for p in projects if not p.get('featured')]
     socials = [('GitHub', 'github', links['GitHub']), ('X', 'x', links['X']), ('Instagram', 'instagram', links['Instagram']),
